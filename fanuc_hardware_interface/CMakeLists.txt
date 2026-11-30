@@ -19,8 +19,13 @@ find_package(pluginlib REQUIRED)
 find_package(fanuc_libs REQUIRED)
 
 add_library(fanuc_robot_driver SHARED src/hardware_interface.cpp)
-
-target_link_libraries(fanuc_robot_driver PUBLIC
+ament_target_dependencies(fanuc_robot_driver
+  hardware_interface
+  pluginlib
+  fanuc_libs
+)
+target_link_libraries(fanuc_robot_driver
+  #hardware_interface::hardware_interface
   pluginlib::pluginlib
   fanuc_libs::rmi
   fanuc_libs::stream_motion
@@ -29,10 +34,10 @@ target_link_libraries(fanuc_robot_driver PUBLIC
 )
 
 if(${hardware_interface_VERSION} VERSION_LESS 2.52.0)
-  target_link_libraries(fanuc_robot_driver PUBLIC ${hardware_interface_LIBRARIES})
+  target_link_libraries(fanuc_robot_driver ${hardware_interface_LIBRARIES})
   target_include_directories(fanuc_robot_driver PRIVATE ${hardware_interface_INCLUDE_DIRS})
 else()
-  target_link_libraries(fanuc_robot_driver PUBLIC hardware_interface::hardware_interface)
+  target_link_libraries(fanuc_robot_driver hardware_interface::hardware_interface)
 endif()
 
 target_include_directories(fanuc_robot_driver PUBLIC
@@ -74,6 +79,7 @@ install(
 )
 
 ament_export_targets(export_fanuc_hardware_interface_constants)
+ament_export_dependencies(hardware_interface pluginlib fanuc_libs)
 
 install(
     DIRECTORY

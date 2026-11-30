@@ -239,7 +239,7 @@ bool StreamMotionConnection::configureGPIO(const GPIOConfiguration& config) cons
   GPIOConfigResultPacket gpio_config_result_packet{};
   if (!socket_impl_->receive(gpio_config_result_packet))
   {
-    std::cerr << "Failed to get response from IO configuration." << std::endl;
+    std::cerr << "Failed to get response from IO configuration(configureGPIO)." << std::endl;
     return false;
   }
   gpio_config_result_packet.packet_type = swapBytesIfNeeded(gpio_config_result_packet.packet_type);
@@ -263,7 +263,7 @@ bool StreamMotionConnection::getControllerCapability(ControllerCapabilityResultP
   controller_capability = ControllerCapabilityResultPacket{};
   if (!socket_impl_->receive(controller_capability))
   {
-    std::cerr << "Failed to get response for controller capability." << std::endl;
+    std::cerr << "Failed to get response for Controller Capability." << std::endl;
     return false;
   }
   swapControllerCapabilityResponseBytes(controller_capability);

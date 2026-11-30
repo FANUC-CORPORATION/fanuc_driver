@@ -412,6 +412,7 @@ class RMIExampleApp(Node):
         # Configurations
         fanuc_cart.utool = 1
         fanuc_cart.uframe = 0
+        fanuc_cart.flip = 0
         fanuc_cart.front = 1
         fanuc_cart.up = 1
         fanuc_cart.left = 0  # 6axes robot does not have R/L configuration

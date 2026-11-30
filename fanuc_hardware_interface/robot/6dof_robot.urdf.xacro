@@ -19,7 +19,7 @@
   <xacro:arg name="prefix" default="" />
   <xacro:arg name="encoding" default="UTF-8"/>
 
-  <xacro:property name="robot_description_name" default="fanuc_$(arg robot_series)_description"/>
+  <xacro:property name="robot_description_name" value="fanuc_$(arg robot_series)_description"/>
 
   <xacro:include filename="$(find ${robot_description_name})/urdf/$(arg robot_model)_urdf_macro.xacro"/>
   <xacro:if value="$(arg use_mock)">

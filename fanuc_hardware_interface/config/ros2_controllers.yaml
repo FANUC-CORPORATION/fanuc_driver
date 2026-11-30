@@ -59,7 +59,6 @@
       $(var prefix)J6:
         goal: 0.05
         trajectory: 0.25
-
 /**/forward_position_controller:
   ros__parameters:
     joints:

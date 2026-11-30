@@ -313,6 +313,20 @@ std::optional<T> RMIConnection::checkForPacketInJSONResponses(std::list<std::str
   std::optional<T> packet_response;
   for (; it != json_responses.end(); ++it)
   {
+    // it's instruction with valid response, return good packet_response::
+    if constexpr (requires(T t) { t.Instruction; })
+    {
+      // T is itself an instruction response: match it by type first, otherwise the generic handler below would
+      // consume it and the blocking caller could never see its own reply.
+      if (auto packet_response_maybe = FromJSON<T>(*it); packet_response_maybe.has_value())
+      {
+        processInstructionResponse(*it);  // keep last_instruction_response_ in sync
+        packet_response = packet_response_maybe.value();
+        it = json_responses.erase(it);
+        break;
+      }
+    }
+    // it's instruction but not expected instruction response, return nullopt packet_response:
     if (processInstructionResponse(*it))
     {
       it = json_responses.erase(it);
@@ -351,7 +365,7 @@ std::optional<T> RMIConnection::checkPushPacket()
   std::optional<T> packet;
   auto it = json_responses_.begin();
   auto possible_packet = checkForPacketInJSONResponses<T>(it, json_responses_);
-  while (packet.has_value())
+  while (possible_packet.has_value())
   {
     packet = possible_packet;
     possible_packet = checkForPacketInJSONResponses<T>(it, json_responses_);

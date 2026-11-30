@@ -345,6 +345,30 @@ FanucHardwareInterface::on_configure(const rclcpp_lifecycle::State& /*previous_s
     rmi_port_ = StringToInt("rmi_port", info_.hardware_parameters["rmi_port"]);
     stream_motion_port_ = StringToInt("stream_motion_port", info_.hardware_parameters["stream_motion_port"]);
     payload_schedule_ = StringToInt("payload_schedule", info_.hardware_parameters["payload_schedule"]);
+
+    // Parse joint types from individual joint parameters
+    joint_types_.clear();
+    joint_types_.reserve(info_.joints.size());
+
+    for (const auto& joint : info_.joints)
+    {
+      const auto joint_type_it = joint.parameters.find("joint_type");
+      if (joint_type_it != joint.parameters.end() && !joint_type_it->second.empty())
+      {
+        joint_types_.push_back(joint_type_it->second);
+        RCLCPP_INFO_STREAM(rclcpp::get_logger(kFRHWInterface),
+                           "Joint " << joint.name << " type: " << joint_type_it->second);
+      }
+      else
+      {
+        // Default to "linear" if no joint_type parameter is specified
+        joint_types_.push_back("linear");
+        RCLCPP_INFO_STREAM(rclcpp::get_logger(kFRHWInterface), "Joint " << joint.name << " type: linear (default)");
+      }
+    }
+
+    RCLCPP_INFO_STREAM(rclcpp::get_logger(kFRHWInterface), "Loaded " << joint_types_.size() << " joint types");
+
     out_cmd_interp_buff_target_ =
         StringToInt("out_cmd_interp_buff_target", info_.hardware_parameters["out_cmd_interp_buff_target"]);
     force_sensor_type_ = StringToInt("force_sensor_type", info_.hardware_parameters["force_sensor_type"]);
@@ -409,7 +433,15 @@ hardware_interface::CallbackReturn FanucHardwareInterface::on_activate(const rcl
 
   fanuc_client_->startRealtimeStream(gpio_buffer_);
   joint_targets_degrees_ = fanuc_client_->readJointAngles();
-  joint_targets_.array() = M_PI / 180.0 * joint_targets_degrees_.array();
+  joint_targets_.array() = (M_PI / 180.0) * joint_targets_degrees_.array();
+
+  for (size_t i = 0; i < joint_types_.size() && i < static_cast<size_t>(joint_targets_.size()); ++i)
+  {
+    if (joint_types_[i] == "prismatic")
+    {
+      joint_targets_[i] = joint_targets_degrees_[i] / 1000.0;
+    }
+  }
 
   hw_active_.store(true);
 
@@ -682,9 +714,13 @@ hardware_interface::return_type FanucHardwareInterface::read(const rclcpp::Time&
   {
     fr_prev_joint_pos_ = fr_joint_pos_;
     const Eigen::Ref<const Eigen::VectorXd> joint_angles = fanuc_client_->readJointAngles();
-    for (Eigen::Index i = 0; i < joint_angles.size(); ++i)
+    fr_joint_pos_.array() = (M_PI / 180.0) * joint_angles.array();
+    for (size_t i = 0; i < joint_types_.size() && i < static_cast<size_t>(fr_joint_pos_.size()); ++i)
     {
-      fr_joint_pos_[i] = M_PI / 180.0 * joint_angles[i];
+      if (joint_types_[i] == "prismatic")
+      {
+        fr_joint_pos_[i] = joint_angles[i] / 1000.0;
+      }
     }
     if ((fr_prev_joint_pos_.array() != fr_joint_pos_.array()).any())
     {
@@ -765,7 +801,15 @@ hardware_interface::return_type FanucHardwareInterface::write(const rclcpp::Time
 
   try
   {
-    joint_targets_degrees_.array() = 180.0 / M_PI * joint_targets_.array();
+    joint_targets_degrees_.array() = (180.0 / M_PI) * joint_targets_.array();
+
+    for (size_t i = 0; i < joint_types_.size() && i < static_cast<size_t>(joint_targets_degrees_.size()); ++i)
+    {
+      if (joint_types_[i] == "prismatic")
+      {
+        joint_targets_degrees_[i] = joint_targets_[i] * 1000.0;
+      }
+    }
     fanuc_client_->writeJointTarget(joint_targets_degrees_);
 
     for (const auto& io_command : io_commands_)

@@ -1,0 +1,91 @@
+<?xml version="1.0" ?>
+<!--
+SPDX-FileCopyrightText: 2026, FANUC America Corporation
+SPDX-FileCopyrightText: 2026, FANUC CORPORATION
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+  <xacro:macro
+    name="ext_axis"
+    params="parent
+            prefix=''
+            J7_name
+            J7_type
+            "
+  >
+    <xacro:property name="J7_lower_limit" value="-1"/> <!-- change value here -->
+    <xacro:property name="J7_upper_limit" value="1"/> <!-- change value here -->
+    <xacro:property name="J7_effort_limit" value="100"/> <!-- change value here -->
+    <xacro:property name="J7_velocity_limit" value="0.5"/> <!-- change value here -->
+    <xacro:property name="J7_pos" value="-0.22"/>
+
+    <link name="${prefix}J7_rail">
+      <visual>
+        <origin xyz="0 0 ${J7_pos}" rpy="0 0 0"/>
+        <geometry>
+          <mesh
+            filename="package://fanuc_external_axis_example/mesh/rail.stl"
+          />
+        </geometry>
+        <material name="J7_material">
+          <color rgba="0.5 0.5 0.5 1.0"/>
+        </material>
+      </visual>
+      <inertial>
+        <mass value="0.5"/>
+        <origin xyz="0 0 0"/>
+        <inertia
+          ixx="0.001"
+          ixy="0.0"
+          ixz="0.0"
+          iyy="0.001"
+          iyz="0.0"
+          izz="0.001"
+        />
+      </inertial>
+    </link>
+    <link name="${prefix}J7_carriage">
+      <visual>
+        <origin xyz="0 0 -0.025" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.2 0.2 0.05"/>
+        </geometry>
+        <material name="J7_material">
+          <color rgba="0.5 0.5 0.5 1.0"/>
+        </material>
+      </visual>
+      <inertial>
+        <mass value="0.5"/>
+        <origin xyz="0 0 0"/>
+        <inertia
+          ixx="0.001"
+          ixy="0.0"
+          ixz="0.0"
+          iyy="0.001"
+          iyz="0.0"
+          izz="0.001"
+        />
+      </inertial>
+    </link>
+
+    <joint name="${prefix}J7_base" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/> <!-- change data here -->
+      <parent link="${parent}"/>
+      <child link="${prefix}J7_rail"/>
+    </joint>
+
+    <joint name="${prefix}${J7_name}" type="${J7_type}">
+      <origin xyz="0 0 0" rpy="0 0 0"/> <!-- change data here -->
+      <parent link="${prefix}J7_rail"/>
+      <child link="${prefix}J7_carriage"/>
+      <axis xyz="1 0 0"/> <!-- change data here -->
+      <limit
+        lower="${J7_lower_limit}"
+        upper="${J7_upper_limit}"
+        effort="${J7_effort_limit}"
+        velocity="${J7_velocity_limit}"
+      />
+    </joint>
+  </xacro:macro>
+</robot>

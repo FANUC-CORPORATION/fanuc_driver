@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+
+<!--
+     J1-J6
+       |
+   base_link
+       |
+  External Axis 1
+       |
+  External Axis 1 Joint
+       |
+     world
+-->
+
+<robot name="$(arg robot_model)" xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <xacro:arg name="robot_model" default="$(arg robot_model)"/>
+  <xacro:arg name="robot_series" default="$(arg robot_series)"/>
+  <xacro:arg name="robot_ip" default="$(arg robot_ip)"/>
+  <xacro:arg name="rmi_port" default="16001"/>
+  <xacro:arg name="stream_motion_port" default="60015"/>
+  <xacro:arg name="gpio_configuration" default=""/>
+  <xacro:arg name="payload_schedule" default="1"/>
+  <xacro:arg name="out_cmd_interp_buff_target" default="8"/>
+  <xacro:arg name="force_sensor_type" default="0"/>
+  <xacro:arg name="use_mock" default="false"/>
+  <xacro:arg name="motion_control" default="1"/>
+  <xacro:arg name="origin_xyz" default="0 0 0"/>
+  <xacro:arg name="origin_rpy" default="0 0 0"/>
+  <xacro:arg name="parent_link" default="world"/>
+  <xacro:arg name="child_link" default="end_effector"/>
+  <xacro:arg name="prefix" default="" />
+  <xacro:arg name="encoding" default="UTF-8"/>
+
+  <xacro:property name="robot_description_name" value="fanuc_$(arg robot_series)_description"/>
+
+  <xacro:include filename="$(find ${robot_description_name})/urdf/$(arg robot_model)_urdf_macro.xacro"/>
+  <xacro:include filename="$(find fanuc_external_axis_example)/urdf/ext_axis_urdf_macro.xacro"/>
+  <xacro:if value="$(arg use_mock)">
+    <xacro:include filename="$(find fanuc_external_axis_example)/config/6dof_robot_mock_ros2_control_macro.xacro"/>
+  </xacro:if>
+  <xacro:unless value="$(arg use_mock)">
+    <xacro:include filename="$(find fanuc_external_axis_example)/config/6dof_robot_physical_ros2_control_macro.xacro"/>
+  </xacro:unless>
+
+  <link name="$(arg parent_link)"/>
+  <link name="$(arg child_link)"/>
+
+  <xacro:call macro="$(arg robot_model)" parent="J7_carriage" child="$(arg child_link)" prefix="$(arg prefix)">
+    <origin xyz="$(arg origin_xyz)" rpy="$(arg origin_rpy)"/>
+  </xacro:call>
+
+
+  <xacro:ext_axis
+    prefix="$(arg prefix)"
+    parent="$(arg parent_link)"
+    J7_name="J7"
+    J7_type="prismatic"
+  />
+
+  <xacro:robot_control
+    name="$(arg robot_model)"
+    prefix="$(arg prefix)"
+    J7_name="J7"
+    J7_type="prismatic"
+  />
+</robot>

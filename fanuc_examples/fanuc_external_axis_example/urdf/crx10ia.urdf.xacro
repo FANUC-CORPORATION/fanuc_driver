@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<!--
+
+     J1-J6
+       |
+   base_link
+       |
+  External Axis 1
+       |
+  External Axis 1 Joint
+       |
+     world
+
+-->
+<robot name="crx10ia" xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <xacro:arg name="robot_ip" default="$(arg robot_ip)"/>
+  <xacro:arg name="rmi_port" default="16001"/>
+  <xacro:arg name="stream_motion_port" default="60015"/>
+  <xacro:arg name="gpio_configuration" default=""/>
+  <xacro:arg name="payload_schedule" default="1"/>
+  <xacro:arg name="out_cmd_interp_buff_target" default="8"/>
+  <xacro:arg name="force_sensor_type" default="1"/>
+  <xacro:arg name="use_mock" default="false"/>
+  <xacro:arg name="motion_control" default="1"/>
+  <xacro:arg name="origin_xyz" default="0 0 0"/>
+  <xacro:arg name="origin_rpy" default="0 0 0"/>
+  <xacro:arg name="parent_link" default="world"/>
+  <xacro:arg name="child_link" default="end_effector"/>
+  <xacro:arg name="prefix" default="" />
+  <xacro:arg name="encoding" default="UTF-8"/>
+
+  <xacro:include filename="$(find fanuc_crx_description)/urdf/crx10ia_urdf_macro.xacro"/>
+  <xacro:include filename="$(find fanuc_external_axis_example)/urdf/ext_axis_urdf_macro.xacro"/>
+  <xacro:if value="$(arg use_mock)">
+    <xacro:include filename="$(find fanuc_external_axis_example)/config/crx_mock_ros2_control_macro.xacro"/>
+  </xacro:if>
+  <xacro:unless value="$(arg use_mock)">
+    <xacro:include filename="$(find fanuc_external_axis_example)/config/crx_physical_ros2_control_macro.xacro"/>
+  </xacro:unless>
+
+  <link name="world"/>
+  <link name="ee_link"/>
+
+  <xacro:crx10ia prefix="$(arg prefix)" parent="J7_carriage" child="ee_link" >
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:crx10ia>
+
+  <xacro:ext_axis
+    prefix="$(arg prefix)"
+    parent="world"
+    J7_name="J7"
+    J7_type="prismatic"
+  />
+
+  <xacro:crx_control
+    name="crx10ia"
+    prefix="$(arg prefix)"
+    J7_name="J7"
+    J7_type="prismatic"
+  />
+
+</robot>

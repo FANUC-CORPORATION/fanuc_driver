@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 <package format="3">
   <name>fanuc_pick_and_place_example</name>
-  <version>2.4.0</version>
+  <version>2.5.0</version>
   <description>
       MoveItPy Pick and Place example for the FANUC ScaledJointTrajectoryController.
   </description>

@@ -317,6 +317,8 @@ void FanucClient::streamMotionThread(const Eigen::VectorXd& joint_angles)
     if (!stream_motion_->getStatusPacket(status))
     {
       // Abort stream if we cannot get the status packet
+      // std::cerr << kStatusPacketFailureMessage << std::endl;
+      std::cout << "stream motion status packet failure !!!" << std::endl;
       is_streaming_ = false;
     }
     else
